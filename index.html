@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dune Investments - Rent-to-Own Financial Model</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .input-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .results-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .results-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .summary-card h4 {
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .summary-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .projection-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .projection-table th,
+        .projection-table td {
+            padding: 8px 12px;
+            text-align: right;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .projection-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .projection-table th:first-child,
+        .projection-table td:first-child {
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .projection-table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .chart-container {
+            grid-column: 1 / -1;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            margin-top: 30px;
+        }
+
+        .chart-container h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+        }
+
+        .highlight {
+            background: #e3f2fd;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .header p {
+                font-size: 1em;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .input-section, .results-section {
+                padding: 20px;
+            }
+            
+            .input-section h3, .results-section h3 {
+                font-size: 1.2em;
+            }
+            
+            .input-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .input-group {
+                margin-bottom: 15px;
+            }
+            
+            .input-group input {
+                padding: 10px;
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+            
+            .summary-cards {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .summary-card {
+                padding: 15px;
+            }
+            
+            .summary-card h4 {
+                font-size: 0.8em;
+            }
+            
+            .summary-card .value {
+                font-size: 1.4em;
+            }
+            
+            .projection-table {
+                font-size: 12px;
+            }
+            
+            .projection-table th,
+            .projection-table td {
+                padding: 6px 8px;
+            }
+            
+            .chart-container {
+                padding: 20px;
+                margin-top: 20px;
+            }
+            
+            .chart-container h3 {
+                font-size: 1.2em;
+            }
+            
+            .btn-calculate {
+                padding: 12px 20px;
+                font-size: 16px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .main-content {
+                padding: 15px;
+            }
+            
+            .input-section, .results-section {
+                padding: 15px;
+            }
+            
+            .projection-table {
+                font-size: 11px;
+            }
+            
+            .projection-table th,
+            .projection-table td {
+                padding: 4px 6px;
+            }
+            
+            /* Make table scrollable horizontally on very small screens */
+            .projection-table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Dune Investments</h1>
+            <p>Rent-to-Own Financial Model - 10 Year Projection</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h3>Investment Parameters</h3>
+                
+                <div class="input-group">
+                    <label for="housingAllowance">Housing Allowance (AED)</label>
+                    <input type="number" id="housingAllowance" value="80000" step="1000">
+                </div>
+
+                <div class="input-group">
+                    <label for="additionalContribution">Additional Contribution (AED)</label>
+                    <input type="number" id="additionalContribution" value="20000" step="1000">
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="purchasePricePercent">Purchase Price (% of eligibility)</label>
+                        <input type="number" id="purchasePricePercent" value="70" step="1" min="50" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label for="propertyValueFees">Property Value Fees (%)</label>
+                        <input type="number" id="propertyValueFees" value="7" step="0.1">
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="downpaymentPercent">Downpayment (%)</label>
+                        <input type="number" id="downpaymentPercent" value="80" step="1">
+                    </div>
+                    <div class="input-group">
+                        <label for="sellingPriceMarkup">Selling Price Markup (%)</label>
+                        <input type="number" id="sellingPriceMarkup" value="10" step="1">
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="investorReturn">Investor Return (%)</label>
+                        <input type="number" id="investorReturn" value="8" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label for="equityContribution">Equity Contribution (% p.a.)</label>
+                        <input type="number" id="equityContribution" value="5" step="0.1">
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="insurancePercent">Insurance (% p.a.)</label>
+                        <input type="number" id="insurancePercent" value="1" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label for="maintenancePercent">Maintenance (% p.a.)</label>
+                        <input type="number" id="maintenancePercent" value="1" step="0.1">
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="propertyManagementFee">Property Management Fee (% p.a.)</label>
+                        <input type="number" id="propertyManagementFee" value="1" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label for="duneServicingFee">Dune Servicing Fee (% p.a.)</label>
+                        <input type="number" id="duneServicingFee" value="1" step="0.1">
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="tradingStrategyReturn">Trading Strategy Return (% per month)</label>
+                        <input type="number" id="tradingStrategyReturn" value="1" step="0.1">
+                    </div>
+                    <div class="input-group">
+                        <label for="mortgageRate">Mortgage Rate (%)</label>
+                        <input type="number" id="mortgageRate" value="5" step="0.1">
+                    </div>
+                </div>
+
+                <button class="btn-calculate" onclick="calculateProjections()">Calculate Projections</button>
+            </div>
+
+            <div class="results-section">
+                <h3>Investment Summary</h3>
+                
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <h4>Total Investment</h4>
+                        <div class="value" id="totalInvestment">AED 436,137</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>10-Year Total Return</h4>
+                        <div class="value" id="totalReturn">AED 277,251</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Annualized Return</h4>
+                        <div class="value" id="annualizedReturn">63.6%</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Property Profit</h4>
+                        <div class="value" id="propertyProfit">AED 58,333</div>
+                    </div>
+                </div>
+
+                <h3>10-Year Projection</h3>
+                <div class="projection-table-container">
+                    <table class="projection-table" id="projectionTable">
+                        <thead>
+                            <tr>
+                                <th>Year</th>
+                                <th>Income</th>
+                                <th>Rent</th>
+                                <th>Equity</th>
+                                <th>ROI</th>
+                                <th>Fund Return</th>
+                            </tr>
+                        </thead>
+                        <tbody id="projectionBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h3>Financial Projection Chart</h3>
+            <div style="height: 300px; position: relative;">
+                <canvas id="projectionChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chart;
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-AE', {
+                style: 'currency',
+                currency: 'AED',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function calculateProjections() {
+            // Get input values
+            const housingAllowance = parseFloat(document.getElementById('housingAllowance').value);
+            const additionalContribution = parseFloat(document.getElementById('additionalContribution').value);
+            const purchasePricePercent = parseFloat(document.getElementById('purchasePricePercent').value);
+            const propertyValueFees = parseFloat(document.getElementById('propertyValueFees').value);
+            const downpaymentPercent = parseFloat(document.getElementById('downpaymentPercent').value);
+            const sellingPriceMarkup = parseFloat(document.getElementById('sellingPriceMarkup').value);
+            const investorReturn = parseFloat(document.getElementById('investorReturn').value);
+            const equityContribution = parseFloat(document.getElementById('equityContribution').value);
+            const insurancePercent = parseFloat(document.getElementById('insurancePercent').value);
+            const maintenancePercent = parseFloat(document.getElementById('maintenancePercent').value);
+            const propertyManagementFee = parseFloat(document.getElementById('propertyManagementFee').value);
+            const duneServicingFee = parseFloat(document.getElementById('duneServicingFee').value);
+            const tradingStrategyReturn = parseFloat(document.getElementById('tradingStrategyReturn').value);
+            const mortgageRate = parseFloat(document.getElementById('mortgageRate').value);
+
+            // Calculate derived values
+            const tenantIncome = housingAllowance + additionalContribution;
+            const buyerEligibility = tenantIncome * 10; // 10x income multiplier
+            const purchasePrice = buyerEligibility * (purchasePricePercent / 100);
+            const propertyValue = purchasePrice * (1 - propertyValueFees / 100);
+            const investorCapital = propertyValue * (downpaymentPercent / 100);
+            const mortgageAmount = propertyValue * ((100 - downpaymentPercent) / 100);
+            const sellingPrice = propertyValue * (1 + sellingPriceMarkup / 100);
+
+            // Calculate annual amounts
+            const investorReturnAmount = propertyValue * (investorReturn / 100);
+            const insuranceAmount = sellingPrice * (insurancePercent / 100);
+            const maintenanceAmount = sellingPrice * (maintenancePercent / 100);
+            const propertyManagementAmount = sellingPrice * (propertyManagementFee / 100);
+            const duneServicingAmount = sellingPrice * (duneServicingFee / 100);
+            const totalRentalContribution = investorReturnAmount + insuranceAmount + maintenanceAmount + propertyManagementAmount + duneServicingAmount;
+            const equityAmount = sellingPrice * (equityContribution / 100);
+            const mortgagePayment = mortgageAmount * (mortgageRate / 100);
+
+            // Calculate projections for 10 years
+            const projections = [];
+            let cumulativeIncome = 0;
+            let cumulativeRent = 0;
+            let cumulativeEquity = 0;
+            let cumulativeROI = 0;
+            let cumulativeFundReturn = 0;
+            let previousCashBalance = 0;
+
+            for (let year = 1; year <= 10; year++) {
+                cumulativeIncome += tenantIncome;
+                cumulativeRent += totalRentalContribution;
+                cumulativeEquity += equityAmount;
+                cumulativeROI += investorReturnAmount;
+
+                // Calculate Dune trading strategy
+                const liquidityReserve = totalRentalContribution + duneServicingAmount;
+                const tradingStrategyAmount = (previousCashBalance + liquidityReserve) * (tradingStrategyReturn / 100) * 12;
+                const endOfYearCashBalance = previousCashBalance + liquidityReserve + tradingStrategyAmount - mortgagePayment;
+                const duneReturn = tradingStrategyAmount - (liquidityReserve * (tradingStrategyReturn / 100) * 12);
+                
+                cumulativeFundReturn += duneReturn;
+                previousCashBalance = endOfYearCashBalance;
+
+                projections.push({
+                    year,
+                    income: cumulativeIncome,
+                    rent: cumulativeRent,
+                    equity: cumulativeEquity,
+                    roi: cumulativeROI,
+                    fundReturn: cumulativeFundReturn,
+                    equityPercent: (cumulativeEquity / sellingPrice) * 100,
+                    roiPercent: (cumulativeROI / investorCapital) * 100
+                });
+            }
+
+            // Update summary cards
+            const totalReturn = (sellingPrice - propertyValue) + cumulativeFundReturn;
+            const annualizedReturn = Math.pow((totalReturn / investorCapital + 1), 1/10) - 1;
+            const propertyProfit = sellingPrice - propertyValue;
+
+            document.getElementById('totalInvestment').textContent = formatCurrency(investorCapital);
+            document.getElementById('totalReturn').textContent = formatCurrency(totalReturn);
+            document.getElementById('annualizedReturn').textContent = (annualizedReturn * 100).toFixed(1) + '%';
+            document.getElementById('propertyProfit').textContent = formatCurrency(propertyProfit);
+
+            // Update projection table
+            updateProjectionTable(projections);
+
+            // Update chart
+            updateChart(projections);
+        }
+
+        function updateProjectionTable(projections) {
+            const tbody = document.getElementById('projectionBody');
+            tbody.innerHTML = '';
+
+            projections.forEach(projection => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>Year ${projection.year}</td>
+                    <td>${formatCurrency(projection.income)}</td>
+                    <td>${formatCurrency(projection.rent)}</td>
+                    <td>${formatCurrency(projection.equity)} (${projection.equityPercent.toFixed(0)}%)</td>
+                    <td>${formatCurrency(projection.roi)} (${projection.roiPercent.toFixed(0)}%)</td>
+                    <td>${formatCurrency(projection.fundReturn)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateChart(projections) {
+            const ctx = document.getElementById('projectionChart').getContext('2d');
+            
+            if (chart) {
+                chart.destroy();
+            }
+
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: projections.map(p => `Year ${p.year}`),
+                    datasets: [
+                        {
+                            label: 'Cumulative Equity',
+                            data: projections.map(p => p.equity),
+                            backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                            borderColor: 'rgba(102, 126, 234, 1)',
+                            borderWidth: 1,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Cumulative ROI',
+                            data: projections.map(p => p.roi),
+                            backgroundColor: 'rgba(118, 75, 162, 0.8)',
+                            borderColor: 'rgba(118, 75, 162, 1)',
+                            borderWidth: 1,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Equity %',
+                            data: projections.map(p => p.equityPercent),
+                            type: 'line',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                            borderWidth: 2,
+                            fill: false,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                                 options: {
+                     responsive: true,
+                     maintainAspectRatio: false,
+                     interaction: {
+                         mode: 'index',
+                         intersect: false,
+                     },
+                     scales: {
+                         x: {
+                             ticks: {
+                                 maxRotation: 45,
+                                 minRotation: 45
+                             }
+                         },
+                         y: {
+                             type: 'linear',
+                             display: true,
+                             position: 'left',
+                             title: {
+                                 display: true,
+                                 text: 'Amount (AED)'
+                             }
+                         },
+                         y1: {
+                             type: 'linear',
+                             display: true,
+                             position: 'right',
+                             title: {
+                                 display: true,
+                                 text: 'Percentage (%)'
+                             },
+                             grid: {
+                                 drawOnChartArea: false,
+                             },
+                         }
+                     },
+                     plugins: {
+                         title: {
+                             display: true,
+                             text: '10-Year Financial Projection'
+                         },
+                         legend: {
+                             position: 'top',
+                             labels: {
+                                 boxWidth: 12,
+                                 padding: 10
+                             }
+                         }
+                     }
+                 }
+            });
+        }
+
+        // Initialize calculations on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateProjections();
+        });
+
+        // Add real-time calculation on input change
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', calculateProjections);
+        });
+    </script>
+</body>
+</html> 
